@@ -1,0 +1,14 @@
+<RCC>
+    <qresource prefix="/">
+        <file>src/presentation/qml/Main.qml</file>
+        <file>src/presentation/qml/themes/qmldir</file>
+        <file>src/presentation/qml/themes/Theme.qml</file>
+        <file>src/presentation/qml/components/AppMenuBar.qml</file>
+        <file>src/presentation/qml/components/AppToolBar.qml</file>
+        <file>src/presentation/qml/components/ModelTree.qml</file>
+        <file>src/presentation/qml/components/Viewport.qml</file>
+        <file>src/presentation/qml/components/PropertiesPanel.qml</file>
+        <file>src/presentation/qml/components/ConsolePanel.qml</file>
+        <file>src/presentation/qml/components/AppStatusBar.qml</file>
+    </qresource>
+</RCC>
