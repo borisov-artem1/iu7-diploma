@@ -1,11 +1,16 @@
-import QtQuick 2.15
-import QtQuick.Controls 2.15
-import QtQuick.Layouts 1.15
-import "../themes"
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import VacuumDesorption
 
 Rectangle {
     id: root
     color: Theme.viewportBackground
+    border.color: Theme.border
+
+    // topLeftRadius: Theme.panelRadius
+    // topRightRadius: Theme.panelRadius
+    radius: Theme.panelRadius
 
     ColumnLayout {
         anchors.fill: parent
@@ -13,131 +18,106 @@ Rectangle {
 
         Rectangle {
             Layout.fillWidth: true
-            implicitHeight: 32
-            color: Theme.panelBackground
+            Layout.preferredHeight: 35
+            color: Theme.panelHeaderBackground
+            border.color: Theme.border
+
+            topLeftRadius: Theme.panelRadius
+            topRightRadius: Theme.panelRadius
 
             RowLayout {
                 anchors.fill: parent
-                anchors.leftMargin: Theme.padding
-                anchors.rightMargin: Theme.padding
-                spacing: Theme.spacing * 2
+                anchors.leftMargin: 8
+                anchors.rightMargin: 8
+                spacing: 5
 
                 ButtonGroup { id: viewModeGroup }
-
-                Button {
+                ToolButton {
                     text: "2D"
                     checkable: true
                     checked: true
-                    Layout.preferredWidth: 48
                     ButtonGroup.group: viewModeGroup
                 }
-                Button {
+                ToolButton {
                     text: "3D"
                     checkable: true
-                    Layout.preferredWidth: 48
                     ButtonGroup.group: viewModeGroup
                 }
-
-                ToolSeparator { Layout.fillHeight: true }
-
-                CheckBox { text: qsTr("Сетка"); checked: true; font.pixelSize: Theme.fontSizeSmall }
-                CheckBox { text: qsTr("Размеры");  checked: true; font.pixelSize: Theme.fontSizeSmall }
-
+                Rectangle { width: 1; height: 20; color: Theme.border }
+                ToolButton { text: "\uE71E"; font.family: "Segoe MDL2 Assets"; ToolTip.text: qsTr("Увеличить") }
+                ToolButton { text: "\uE71F"; font.family: "Segoe MDL2 Assets"; ToolTip.text: qsTr("Уменьшить") }
+                ToolButton { text: "\uE9A6"; font.family: "Segoe MDL2 Assets"; ToolTip.text: qsTr("Вписать модель") }
+                ToolButton { text: "\uE80A"; font.family: "Segoe MDL2 Assets"; checkable: true; checked: true; ToolTip.text: qsTr("Сетка") }
                 Item { Layout.fillWidth: true }
-
-                Label {
-                    text: qsTr("Масштаб: 100%")
-                    color: Theme.textMuted
-                    font.pixelSize: Theme.fontSizeSmall
-                }
             }
         }
 
-        Item {
+        Canvas {
+            id: canvas
             Layout.fillWidth: true
             Layout.fillHeight: true
+            antialiasing: true
 
-            Canvas {
-                id: canvas
-                anchors.fill: parent
+            onPaint: {
+                const ctx = getContext("2d");
+                ctx.reset();
 
-                onWidthChanged:  requestPaint()
-                onHeightChanged: requestPaint()
-
-                Component.onCompleted: requestPaint()
-
-                onPaint: {
-                    const ctx = getContext("2d");
-                    ctx.reset();
-
-                    ctx.strokeStyle = "#25272b";
-                    ctx.lineWidth = 1;
-                    const step = 40;
-                    for (let x = 0; x < width; x += step) {
-                        ctx.beginPath(); ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, height); ctx.stroke();
-                    }
-                    for (let y = 0; y < height; y += step) {
-                        ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(width, y + 0.5); ctx.stroke();
-                    }
-
-                    const cx = width / 2;
-                    const cy = height / 2;
-                    const scale = Math.min(width, height) / 550;
-
-                    ctx.fillStyle = "rgba(53, 116, 240, 0.10)";
-                    ctx.strokeStyle = Theme.accent;
-                    ctx.lineWidth = 2;
-                    ctx.beginPath();
-                    ctx.rect(cx - 110 * scale, cy - 220 * scale, 220 * scale, 440 * scale);
-                    ctx.fill();
-                    ctx.stroke();
-
-                    ctx.strokeStyle = Theme.accentHover;
-                    ctx.lineWidth = 2;
-
-                    function drawDisk(yPos, innerRadius) {
-                        ctx.beginPath();
-                        ctx.moveTo(cx - 110 * scale, yPos);
-                        ctx.lineTo(cx - innerRadius * scale, yPos);
-                        ctx.moveTo(cx + innerRadius * scale, yPos);
-                        ctx.lineTo(cx + 110 * scale, yPos);
-                        ctx.stroke();
-                    }
-
-                    drawDisk(cy - 160 * scale, 50);
-                    drawDisk(cy - 40  * scale, 35);
-                    drawDisk(cy + 80  * scale, 60);
-
-                    ctx.strokeStyle = Theme.error;
-                    ctx.setLineDash([6, 4]);
-                    ctx.beginPath();
-                    ctx.moveTo(cx, cy - 240 * scale);
-                    ctx.lineTo(cx, cy + 240 * scale);
-                    ctx.stroke();
-                    ctx.setLineDash([]);
-
-                    ctx.fillStyle = Theme.textMuted;
-                    ctx.font = "12px sans-serif";
-                    ctx.fillText(qsTr("Продольное сечение камеры"), 12, 20);
+                // Background grid
+                ctx.strokeStyle = "#e9edf3";
+                ctx.lineWidth = 1;
+                for (let x = 0; x < width; x += 32) {
+                    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
                 }
-            }
-
-            Rectangle {
-                anchors.centerIn: parent
-                visible: !viewModeGroup.checkedButton ? false
-                    : viewModeGroup.checkedButton.text === "3D"
-                width: 320; height: 120
-                color: "transparent"
-                border.color: Theme.border
-                border.width: 1
-
-                Text {
-                    anchors.centerIn: parent
-                    text: qsTr("3D-режим будет реализован на этапе 8\n(Qt Quick 3D)")
-                    color: Theme.textMuted
-                    horizontalAlignment: Text.AlignHCenter
-                    font.pixelSize: Theme.fontSizeNormal
+                for (let y = 0; y < height; y += 32) {
+                    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
                 }
+
+                const cx = width / 2;
+                const cy = height / 2;
+
+                // Main axis
+                ctx.setLineDash([6, 5]);
+                ctx.strokeStyle = "#aeb9c8";
+                ctx.beginPath(); ctx.moveTo(24, cy); ctx.lineTo(width - 24, cy); ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Simplified chamber cross-section
+                const chamberW = Math.min(width * 0.68, 560);
+                const chamberH = Math.min(height * 0.43, 210);
+                const x = cx - chamberW / 2;
+                const y = cy - chamberH / 2;
+
+                ctx.fillStyle = "#dce3eb";
+                ctx.strokeStyle = "#596879";
+                ctx.lineWidth = 3;
+                ctx.fillRect(x, y, chamberW, chamberH);
+                ctx.strokeRect(x, y, chamberW, chamberH);
+
+                // Internal tube
+                ctx.fillStyle = "#f8fafc";
+                ctx.strokeStyle = "#738195";
+                ctx.lineWidth = 2;
+                ctx.fillRect(x + 24, cy - chamberH * 0.19, chamberW - 48, chamberH * 0.38);
+                ctx.strokeRect(x + 24, cy - chamberH * 0.19, chamberW - 48, chamberH * 0.38);
+
+                // Disks / baffles
+                const diskPositions = [0.18, 0.40, 0.62, 0.82];
+                ctx.fillStyle = "#9eacbd";
+                ctx.strokeStyle = "#526174";
+                diskPositions.forEach(function (p) {
+                    const dx = x + chamberW * p;
+                    ctx.fillRect(dx - 6, y + 16, 12, chamberH - 32);
+                    ctx.strokeRect(dx - 6, y + 16, 12, chamberH - 32);
+                });
+
+                // Coordinate triad
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = "#d64b45";
+                ctx.beginPath(); ctx.moveTo(35, height - 34); ctx.lineTo(75, height - 34); ctx.stroke();
+                ctx.strokeStyle = "#26945c";
+                ctx.beginPath(); ctx.moveTo(35, height - 34); ctx.lineTo(35, height - 74); ctx.stroke();
+                ctx.fillStyle = "#d64b45"; ctx.font = "12px sans-serif"; ctx.fillText("X", 80, height - 30);
+                ctx.fillStyle = "#26945c"; ctx.fillText("Z", 29, height - 80);
             }
         }
     }

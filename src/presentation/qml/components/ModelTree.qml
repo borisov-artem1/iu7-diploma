@@ -1,17 +1,15 @@
-import QtQuick 2.15
-import QtQuick.Controls 2.15
-import QtQuick.Layouts 1.15
-import "../themes"
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import VacuumDesorption
 
 Rectangle {
     id: root
     color: Theme.panelBackground
-
-    Rectangle {
-        anchors { right: parent.right; top: parent.top; bottom: parent.bottom }
-        width: 1
-        color: Theme.border
-    }
+    radius: Theme.panelRadius
+    border.color: Theme.border
+    border.width: 1
+    clip: true
 
     ColumnLayout {
         anchors.fill: parent
@@ -19,13 +17,18 @@ Rectangle {
 
         Rectangle {
             Layout.fillWidth: true
-            implicitHeight: Theme.panelHeaderHeight
+            Layout.preferredHeight: Theme.panelHeaderHeight
             color: Theme.panelHeaderBackground
+            border.color: Theme.border
 
+            topLeftRadius: Theme.panelRadius
+            topRightRadius: Theme.panelRadius
+            
             Text {
-                anchors { left: parent.left; leftMargin: Theme.padding
-                    verticalCenter: parent.verticalCenter }
-                text: qsTr("Структура модели")
+                anchors.left: parent.left
+                anchors.leftMargin: 10
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Дерево геометрической модели")
                 color: Theme.text
                 font.bold: true
                 font.pixelSize: Theme.fontSizeNormal
@@ -37,75 +40,60 @@ Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
-            boundsBehavior: Flickable.StopAtBounds
-
+            currentIndex: 3
             model: ListModel {
-                id: treeModel
-                ListElement { label: "Вакуумная камера"; depth: 0; type: "root" }
-                ListElement { label: "Диск 1";           depth: 1; type: "disk" }
-                ListElement { label: "Цилиндр 1";        depth: 1; type: "cylinder" }
-                ListElement { label: "Диск 2";           depth: 1; type: "disk" }
-                ListElement { label: "Цилиндр 2";        depth: 1; type: "cylinder" }
-                ListElement { label: "Диск 3";           depth: 1; type: "disk" }
+                ListElement { label: "Вакуумная камера"; depth: 0; kind: "root" }
+                ListElement { label: "Диск 1"; depth: 1; kind: "disk" }
+                ListElement { label: "Цилиндр 1"; depth: 1; kind: "cylinder" }
+                ListElement { label: "Диск 2"; depth: 1; kind: "disk" }
+                ListElement { label: "Цилиндр 2"; depth: 1; kind: "cylinder" }
+                ListElement { label: "Диск 3"; depth: 1; kind: "disk" }
             }
 
             delegate: ItemDelegate {
-                id: row
+                id: delegateRoot
                 width: ListView.view.width
-                implicitHeight: 26
-                highlighted: ListView.view.currentIndex === index
+                height: 29
+                highlighted: ListView.isCurrentItem
 
                 background: Rectangle {
-                    color: row.highlighted ? Theme.accent
-                        : row.hovered     ? Theme.panelHover
-                            :                   "transparent"
+                    radius: 3
+                    color: delegateRoot.highlighted ? Theme.accentSoft
+                         : delegateRoot.hovered ? Theme.panelHover : "transparent"
+                    border.color: delegateRoot.highlighted ? "#b8d4f3" : "transparent"
                 }
 
-                contentItem: Row {
-                    anchors { fill: parent; leftMargin: Theme.padding + model.depth * 16
-                        rightMargin: Theme.padding }
-                    spacing: 6
-
-                    Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: 12
-                        text: model.type === "root" ? "▾" : "•"
-                        color: row.highlighted ? "#ffffff" : Theme.textMuted
-                        font.pixelSize: Theme.fontSizeSmall
+                contentItem: RowLayout {
+                    spacing: 7
+                    Item { Layout.preferredWidth: model.depth * 17 + 3 }
+                    
+                    Image {
+                        Layout.preferredWidth: 18
+                        Layout.preferredHeight: 18
+                        Layout.alignment: Qt.AlignVCenter
+                        fillMode: Image.PreserveAspectFit
+                        smooth: true
+                        mipmap: true
+                        
+                        source: {
+                            if (model.kind === "root") return "qrc:/qt/qml/VacuumDesorption/src/presentation/resources/cube.png"
+                            if (model.kind === "disk") return "qrc:/qt/qml/VacuumDesorption/src/presentation/resources/disk_without_hole.png"
+                            if (model.kind === "cylinder") return "qrc:/qt/qml/VacuumDesorption/src/presentation/resources/cylinder_without_hole.png"
+                            return ""
+                        }
                     }
 
                     Text {
-                        anchors.verticalCenter: parent.verticalCenter
+                        Layout.fillWidth: true
                         text: model.label
-                        color: row.highlighted ? "#ffffff" : Theme.text
+                        color: Theme.text
                         font.pixelSize: Theme.fontSizeNormal
                         elide: Text.ElideRight
-                        width: parent.width - 24
                     }
                 }
-
-                onClicked: ListView.view.currentIndex = index
-
-                TapHandler {
-                    acceptedButtons: Qt.RightButton
-                    onTapped: {
-                        ListView.view.currentIndex = index
-                        contextMenu.popup()
-                    }
-                }
-
-                Menu {
-                    id: contextMenu
-                    MenuItem { text: qsTr("Редактировать") }
-                    MenuItem { text: qsTr("Удалить") }
-                    MenuSeparator {}
-                    MenuItem { text: qsTr("Переместить вверх") }
-                    MenuItem { text: qsTr("Переместить вниз") }
-                    MenuItem { text: qsTr("Дублировать") }
-                    MenuSeparator {}
-                    MenuItem { text: qsTr("Информация") }
-                }
+                onClicked: treeView.currentIndex = index
             }
         }
+        Item { Layout.fillHeight: true }
     }
 }

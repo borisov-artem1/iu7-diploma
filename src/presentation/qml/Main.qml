@@ -1,64 +1,88 @@
-import QtQuick 2.15
-import QtQuick.Window 2.15
-import QtQuick.Controls 2.15
-import QtQuick.Layouts 1.15
-import "qrc:/src/presentation/qml/themes/"
-import "qrc:/src/presentation/qml/components/"
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import VacuumDesorption
 
 ApplicationWindow {
     id: root
-    width: 1366
-    height: 820
-    minimumWidth: 1024
-    minimumHeight: 600
+    width: 1440
+    height: 900
+    minimumWidth: 1050
+    minimumHeight: 680
     visible: true
-    title: qsTr("Моделирование десорбции в вакуумной камере")
+    title: qsTr("Моделирование десорбции — Новая модель")
     color: Theme.background
 
-    menuBar: AppMenuBar { id: menuBar }
-    header:  AppToolBar { id: toolBar  }
-    footer:  AppStatusBar { id: statusBar }
+    header: ColumnLayout {
+        spacing: 0
+        AppMenuBar {
+            Layout.fillWidth: true
+            Layout.preferredHeight: Theme.menuBarHeight
+        }
+        AppToolBar {
+            Layout.fillWidth: true
+            Layout.preferredHeight: Theme.toolbarHeight
+        }
+    }
+
+    footer: AppStatusBar {
+        Layout.fillWidth: true
+    }
 
     SplitView {
         anchors.fill: parent
+        anchors.margins: 3
         orientation: Qt.Vertical
-
         handle: Rectangle {
-            implicitHeight: 4
-            color: Theme.border
+            implicitHeight: 10
+            color: Theme.background
+            Rectangle {
+                anchors.centerIn: parent
+                width: 42
+                height: 2
+                radius: 1
+                color: Theme.borderStrong
+            }
         }
 
         SplitView {
             SplitView.fillHeight: true
+            SplitView.preferredHeight: 570
             orientation: Qt.Horizontal
-
             handle: Rectangle {
                 implicitWidth: 4
-                color: Theme.border
+                color: Theme.background
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: 2
+                    height: 38
+                    radius: 1
+                    color: Theme.borderStrong
+                }
             }
 
             ModelTree {
-                SplitView.minimumWidth: Theme.minPanelWidth
-                SplitView.preferredWidth: Theme.defaultLeftWidth
-                SplitView.maximumWidth: 420
+                SplitView.minimumWidth: 205
+                SplitView.preferredWidth: 270
+                SplitView.maximumWidth: 360
             }
 
             Viewport {
                 SplitView.fillWidth: true
-                SplitView.minimumWidth: 400
+                SplitView.minimumWidth: 420
             }
 
             PropertiesPanel {
-                SplitView.minimumWidth: Theme.minPanelWidth
-                SplitView.preferredWidth: Theme.defaultRightWidth
-                SplitView.maximumWidth: 420
+                SplitView.minimumWidth: 245
+                SplitView.preferredWidth: 290
+                SplitView.maximumWidth: 360
             }
         }
 
         ConsolePanel {
-            SplitView.minimumHeight: 100
-            SplitView.preferredHeight: 180
-            SplitView.maximumHeight: 400
+            SplitView.minimumHeight: 115
+            SplitView.preferredHeight: 175
+            SplitView.maximumHeight: 290
         }
     }
 }

@@ -1,5 +1,7 @@
 #include "ThreadPool.h"
 
+#include <algorithm>
+
 
 namespace utils
 {

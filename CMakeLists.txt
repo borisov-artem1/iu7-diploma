@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.21)
 
 project(VacuumDesorption
         VERSION 1.0.0
@@ -6,30 +6,19 @@ project(VacuumDesorption
         LANGUAGES CXX
 )
 
+
+
 # ============================================================
 # C++ configuration
 # ============================================================
-
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# Qt: automatic processing of QObject and resources
-set(CMAKE_AUTOMOC ON)
-set(CMAKE_AUTORCC ON)
-set(CMAKE_AUTOUIC OFF)
-
-# ============================================================
-# Build options
-# ============================================================
-
-option(BUILD_TESTING "Build unit tests" OFF)
-
 # ============================================================
 # Dependencies
 # ============================================================
-
-find_package(Qt5 5.15 REQUIRED COMPONENTS
+find_package(Qt6 6.5 REQUIRED COMPONENTS
         Core
         Gui
         Qml
@@ -38,51 +27,60 @@ find_package(Qt5 5.15 REQUIRED COMPONENTS
         Concurrent
 )
 
+qt_policy(SET QTP0004 NEW)
 
+find_package(Threads REQUIRED)
+
+# Sets AUTOMOC / AUTORCC / AUTOUIC and a few platform defaults
+# (Qt 6.3+). Replaces the manual `set(CMAKE_AUTOMOC ON)` block.
+qt_standard_project_setup(REQUIRES 6.5)
 
 # ============================================================
-# Core library
-# Independent of Qt
+# Build options
 # ============================================================
+option(BUILD_TESTING "Build unit tests" OFF)
 
+# ============================================================
+# Core library — strictly Qt-free
+# ============================================================
 add_library(vacuum_core STATIC)
 
 target_sources(vacuum_core
-        PUBLIC
+    PRIVATE
         src/core/geometry/Geometry.cpp
-        src/core/geometry/Geometry.h
         src/core/geometry/GeometryValidator.cpp
-        src/core/geometry/GeometryValidator.h
-        src/core/geometry/Surface.h
-
-        # Simulation
         src/core/simulation/Simulation.cpp
         src/core/simulation/MonteCarloEngine.cpp
         src/core/simulation/RandomGenerator.cpp
         src/core/simulation/RayTracer.cpp
         src/core/simulation/MoleculeGenerator.cpp
-
-        # Analytics
         src/core/analytics/Analytics.cpp
         src/core/analytics/StatisticalAnalyzer.cpp
-
-        PRIVATE
         src/helpers/ThreadPool.cpp
+    PUBLIC
+        src/core/geometry/Geometry.h
+        src/core/geometry/GeometryValidator.h
+        src/core/geometry/Surface.h
         src/helpers/ThreadPool.h
         src/helpers/utils.h
 )
 
 target_include_directories(vacuum_core
-        PUBLIC
+    PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}/src/core
+    PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
 
-target_compile_features(vacuum_core PUBLIC cxx_std_17)
+target_link_libraries(vacuum_core PUBLIC Threads::Threads)
+
+if(NOT WIN32)
+    target_link_libraries(vacuum_core PUBLIC m)
+endif()
 
 # ============================================================
 # Application layer
 # ============================================================
-
 add_library(vacuum_application STATIC)
 
 target_sources(vacuum_application PRIVATE
@@ -90,20 +88,19 @@ target_sources(vacuum_application PRIVATE
         src/application/GeometryService.cpp
 )
 
-target_include_directories(vacuum_application
-        PUBLIC
+target_include_directories(vacuum_application PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
 
 target_link_libraries(vacuum_application
-        PUBLIC
+    PUBLIC
         vacuum_core
+        Qt6::Core
 )
 
 # ============================================================
 # Infrastructure layer
 # ============================================================
-
 add_library(vacuum_infrastructure STATIC)
 
 target_sources(vacuum_infrastructure PRIVATE
@@ -111,103 +108,118 @@ target_sources(vacuum_infrastructure PRIVATE
         src/infrastructure/export/CsvExporter.cpp
 )
 
-target_include_directories(vacuum_infrastructure
-        PUBLIC
+target_include_directories(vacuum_infrastructure PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
 
 target_link_libraries(vacuum_infrastructure
-        PUBLIC
+    PUBLIC
         vacuum_core
-        Qt5::Core
+        Qt6::Core
 )
 
 # ============================================================
-# QML resources
+# Main executable
 # ============================================================
-
-#qt5_add_resources(QML_RESOURCES
-#        resources.qrc
-#)
-
-# ============================================================
-# Main application
-# ============================================================
-
-add_executable(VacuumDesorption)
-
-target_sources(VacuumDesorption PRIVATE
+qt_add_executable(VacuumDesorption
         src/main.cpp
 
         # Controllers
         src/presentation/controllers/GeometryController.cpp
+        src/presentation/controllers/GeometryController.h
         src/presentation/controllers/SimulationController.cpp
+        src/presentation/controllers/SimulationController.h
         src/presentation/controllers/ResultsController.cpp
+        src/presentation/controllers/ResultsController.h
 
         # Models
         src/presentation/models/GeometryModel.cpp
-
-        # QML resources
-        resources.qrc
+        src/presentation/models/GeometryModel.h
 )
 
-target_include_directories(VacuumDesorption
-        PRIVATE
+target_include_directories(VacuumDesorption PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
 
 target_link_libraries(VacuumDesorption
-        PRIVATE
+    PRIVATE
         vacuum_application
         vacuum_infrastructure
+        Qt6::Core
+        Qt6::Gui
+        Qt6::Qml
+        Qt6::Quick
+        Qt6::QuickControls2
+        Qt6::Concurrent
+)
 
-        Qt5::Core
-        Qt5::Gui
-        Qt5::Qml
-        Qt5::Quick
-        Qt5::QuickControls2
-        Qt5::Concurrent
+# ============================================================
+# QML module — replaces qmldir + qrc for QML files
+# ============================================================
+
+# Tell Qt that Theme.qml is a singleton. This is what
+# replaces the manual `singleton Theme 1.0 Theme.qml` line in qmldir.
+set_source_files_properties(
+    src/presentation/qml/themes/Theme.qml
+    PROPERTIES QT_QML_SINGLETON_TYPE TRUE
+)
+
+qt_add_qml_module(VacuumDesorption
+    URI VacuumDesorption
+    VERSION 1.0
+    QML_FILES
+        src/presentation/qml/Main.qml
+        src/presentation/qml/themes/Theme.qml
+        src/presentation/qml/components/AppMenu.qml
+        src/presentation/qml/components/AppMenuBar.qml
+        src/presentation/qml/components/AppToolBar.qml
+        src/presentation/qml/components/ModelTree.qml
+        src/presentation/qml/components/Viewport.qml
+        src/presentation/qml/components/PropertiesPanel.qml
+        src/presentation/qml/components/ConsolePanel.qml
+        src/presentation/qml/components/AppStatusBar.qml
+
+    RESOURCES
+        src/presentation/resources/disk_with_hole.png
+        src/presentation/resources/disk_without_hole.png
+        src/presentation/resources/cylinder_with_hole.png
+        src/presentation/resources/cylinder_without_hole.png
+        src/presentation/resources/analytics.png
+        src/presentation/resources/calculation.png
+        src/presentation/resources/cancel_file.png
+        src/presentation/resources/create_file.png
+        src/presentation/resources/cube.png
+        src/presentation/resources/open_file.png
+        src/presentation/resources/retrieve_file.png
+        src/presentation/resources/save_file.png
+        src/presentation/resources/settings.png
+        src/presentation/resources/information.png
+        src/presentation/resources/tick.png
 )
 
 # ============================================================
 # Compiler warnings
 # ============================================================
+set(VACUUM_TARGETS
+        vacuum_core
+        vacuum_application
+        vacuum_infrastructure
+        VacuumDesorption
+)
 
 if(MSVC)
-    target_compile_options(vacuum_core PRIVATE
-            /W4
-    )
-
-    target_compile_options(vacuum_application PRIVATE
-            /W4
-    )
-
-    target_compile_options(vacuum_infrastructure PRIVATE
-            /W4
-    )
-
-    target_compile_options(VacuumDesorption PRIVATE
-            /W4
-    )
+    foreach(t IN LISTS VACUUM_TARGETS)
+        target_compile_options(${t} PRIVATE /W4)
+    endforeach()
 else()
-    foreach(target
-            vacuum_core
-            vacuum_application
-            vacuum_infrastructure
-            VacuumDesorption
-    )
-        target_compile_options(${target} PRIVATE
-                -Wall
-                -Wextra
-                -Wpedantic
-        )
+    foreach(t IN LISTS VACUUM_TARGETS)
+        target_compile_options(${t} PRIVATE -Wall -Wextra -Wpedantic)
     endforeach()
 endif()
 
 # ============================================================
 # Tests
 # ============================================================
-
 if(BUILD_TESTING)
     enable_testing()
     add_subdirectory(tests)

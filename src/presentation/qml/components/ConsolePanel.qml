@@ -1,113 +1,125 @@
-import QtQuick 2.15
-import QtQuick.Controls 2.15
-import QtQuick.Layouts 1.15
-import "../themes"
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import VacuumDesorption
 
 Rectangle {
     id: root
     color: Theme.panelBackground
-
-    Rectangle {
-        anchors { left: parent.left; right: parent.right; top: parent.top }
-        height: 1
-        color: Theme.border
-    }
+    radius: Theme.panelRadius
+    border.color: Theme.border
+    border.width: 1
+    clip: true
 
     ColumnLayout {
         anchors.fill: parent
         spacing: 0
 
+        // The tab strip and the content area share one white surface.
+        // The selected tab is light blue and visually joins the information area.
         TabBar {
             id: tabs
             Layout.fillWidth: true
+            Layout.preferredHeight: 38
+            spacing: 4
+            padding: 6
+            background: Rectangle {
+                color: Theme.panelBackground
 
-            TabButton { text: qsTr("Журнал") }
-            TabButton { text: qsTr("Ошибки") }
-            TabButton { text: qsTr("Расчёт") }
+                topLeftRadius: Theme.panelRadius
+                topRightRadius: Theme.panelRadius
+            }
+
+            Repeater {
+                model: [qsTr("Журнал"), qsTr("Ошибки"), qsTr("Расчёт")]
+                delegate: TabButton {
+                    required property int index
+                    required property string modelData
+                    text: modelData
+                    implicitWidth: 104
+                    implicitHeight: 30
+                    padding: 8
+                    font.pixelSize: Theme.fontSizeNormal
+                    font.weight: tabs.currentIndex === index ? Font.DemiBold : Font.Normal
+
+                    background: Rectangle {
+                        radius: Theme.controlRadius
+                        color: tabs.currentIndex === index
+                               ? Theme.tabSelected
+                               : (parent.hovered ? Theme.panelHover : Theme.panelBackground)
+                        border.width: tabs.currentIndex === index ? 1 : 0
+                        border.color: Theme.tabSelectedBorder
+                    }
+                    contentItem: Text {
+                        text: parent.text
+                        color: Theme.text
+                        font: parent.font
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            height: 1
+            color: Theme.border
         }
 
         StackLayout {
-            currentIndex: tabs.currentIndex
             Layout.fillWidth: true
             Layout.fillHeight: true
+            currentIndex: tabs.currentIndex
 
-            // --- Журнал ---
             ListView {
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
-
                 model: ListModel {
-                    ListElement { time: "15:32:10"; message: "Создан диск 1";                     type: "info" }
-                    ListElement { time: "15:32:15"; message: "Создан цилиндр 1";                  type: "info" }
-                    ListElement { time: "15:32:20"; message: "Геометрия успешно проверена";       type: "success" }
-                    ListElement { time: "15:32:30"; message: "Модель сохранена";                  type: "info" }
+                    ListElement { time: "14:32:15"; message: "Создан диск"; kind: "info" }
+                    ListElement { time: "14:32:17"; message: "Создан цилиндр"; kind: "info" }
+                    ListElement { time: "14:32:20"; message: "Геометрия успешно проверена"; kind: "success" }
+                    ListElement { time: "14:35:08"; message: "Модель сохранена в файл: chamber.json"; kind: "info" }
                 }
-
-                delegate: Text {
-                    width: ListView.view.width
-                    leftPadding: Theme.padding
-                    rightPadding: Theme.padding
-                    topPadding: 2
-                    bottomPadding: 2
-                    text: "[" + model.time + "]  " + model.message
-                    color: model.type === "success" ? Theme.success
-                        : model.type === "error"   ? Theme.error
-                            :                            Theme.text
-                    font.family: Theme.monoFont
-                    font.pixelSize: Theme.fontSizeSmall
+                delegate: RowLayout {
+                    width: ListView.view.width - 24
+                    x: 12
+                    height: 25
+                    spacing: 10
+                    Text {
+                        text: model.kind === "success" ? "\u2713" : "\u2139"
+                        color: model.kind === "success" ? Theme.success : Theme.accent
+                        font.pixelSize: 14
+                    }
+                    Text {
+                        text: model.time
+                        color: Theme.textMuted
+                        font.family: "Consolas"
+                        font.pixelSize: Theme.fontSizeSmall
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        text: model.message
+                        color: Theme.text
+                        font.pixelSize: Theme.fontSizeNormal
+                        elide: Text.ElideRight
+                    }
                 }
             }
 
             Item {
-                Text {
+                Label {
                     anchors.centerIn: parent
-                    text: qsTr("Ошибок не обнаружено")
+                    text: qsTr("Ошибок нет")
                     color: Theme.textMuted
-                    font.italic: true
-                    font.pixelSize: Theme.fontSizeNormal
                 }
             }
 
-            ColumnLayout {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                Layout.margins: Theme.padding
-                spacing: Theme.spacing
-
+            Item {
                 Label {
-                    text: qsTr("Расчёт не запущен")
+                    anchors.centerIn: parent
+                    text: qsTr("Расчёт ещё не запускался")
                     color: Theme.textMuted
-                    font.italic: true
-                    font.pixelSize: Theme.fontSizeNormal
-                }
-
-                RowLayout {
-                    Layout.fillWidth: true
-                    spacing: Theme.spacing
-
-                    ProgressBar {
-                        Layout.fillWidth: true
-                        value: 0.0
-                    }
-                    Label {
-                        text: "0%"
-                        color: Theme.text
-                        font.pixelSize: Theme.fontSizeSmall
-                    }
-                }
-
-                Label {
-                    text: qsTr("Итерация: — / —    Молекул: — / —")
-                    color: Theme.textMuted
-                    font.family: Theme.monoFont
-                    font.pixelSize: Theme.fontSizeSmall
-                }
-
-                Item { Layout.fillHeight: true }
-
-                Button {
-                    text: qsTr("Отменить расчёт")
-                    enabled: false
                 }
             }
         }

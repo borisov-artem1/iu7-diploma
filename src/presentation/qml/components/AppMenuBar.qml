@@ -1,98 +1,96 @@
-import QtQuick 2.15
-import QtQuick.Controls 2.15
-
-import "../themes"
+import QtQuick
+import QtQuick.Controls
+import VacuumDesorption
 
 MenuBar {
     id: root
+    implicitHeight: Theme.menuBarHeight
+    padding: 0
+    leftPadding: 8
+    rightPadding: 8
+    spacing: 2
 
     background: Rectangle {
-        implicitHeight: 28
-        color: Theme.panelHeaderBackground
-
+        color: Theme.panelBackground
         Rectangle {
-            anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
             height: 1
             color: Theme.border
         }
     }
 
-    Menu {
-        title: qsTr("Файл")
-        Action { text: qsTr("Новая модель");  shortcut: "Ctrl+N" }
-        Action { text: qsTr("Открыть...");    shortcut: "Ctrl+O" }
-        MenuSeparator {}
-
-        Action { text: qsTr("Сохранить");     shortcut: "Ctrl+S" }
-        Action { text: qsTr("Сохранить как...")}
-        MenuSeparator {}
-
-        Action { text: qsTr("Экспортировать результат в CSV")}
-        MenuSeparator {}
-
-        Action { text: qsTr("Выйти");         shortcut: "Ctrl+Q"
-            onTriggered: Qt.quit() }
-    }
-
-    Menu {
-        title: qsTr("Правка")
-
-        Action { text: qsTr("Отменить");   shortcut: "Ctrl+Z" }
-        Action { text: qsTr("Повторить");  shortcut: "Ctrl+Y" }
-        MenuSeparator {}
-
-        Action { text: qsTr("Копировать"); shortcut: "Ctrl+C" }
-        Action { text: qsTr("Удалить");    shortcut: "Del"    }
-    }
-
-    Menu {
-        title: qsTr("Вид")
-
-        Menu {
-            title: qsTr("Режим отображения")
-            Action { text: qsTr("2D"); checkable: true; checked: true }
-            Action { text: qsTr("3D"); checkable: true }
+    delegate: MenuBarItem {
+        id: menuItem
+        contentItem: Text {
+            text: menuItem.text
+            color: menuItem.highlighted ? Theme.accent : Theme.text
+            font.pixelSize: Theme.fontSizeNormal
+            verticalAlignment: Text.AlignVCenter
+            horizontalAlignment: Text.AlignHCenter
         }
+        background: Rectangle {
+            radius: 4
+            color: menuItem.highlighted ? Theme.accentSoft : "transparent"
+        }
+    }
 
+    AppMenu {
+        title: qsTr("Файл")
+        Action { text: qsTr("Новая модель"); shortcut: "Ctrl+N" }
+        Action { text: qsTr("Открыть…"); shortcut: "Ctrl+O" }
+        MenuSeparator {}
+        Action { text: qsTr("Сохранить"); shortcut: "Ctrl+S" }
+        Action { text: qsTr("Сохранить как…") }
+        MenuSeparator {}
+        Action { text: qsTr("Экспортировать результат в CSV") }
+        MenuSeparator {}
+        Action { text: qsTr("Выход"); shortcut: "Ctrl+Q"; onTriggered: Qt.quit() }
+    }
+
+    AppMenu {
+        title: qsTr("Правка")
+        Action { text: qsTr("Отменить"); shortcut: "Ctrl+Z" }
+        Action { text: qsTr("Повторить"); shortcut: "Ctrl+Y" }
+        MenuSeparator {}
+        Action { text: qsTr("Удалить"); shortcut: "Del" }
+    }
+
+    AppMenu {
+        title: qsTr("Вид")
         Action { text: qsTr("Координатная сетка"); checkable: true; checked: true }
         Action { text: qsTr("Отображать размеры"); checkable: true; checked: true }
         MenuSeparator {}
-
         Action { text: qsTr("Сбросить камеру") }
-        Action { text: qsTr("Отобразить окно ошибок") }
     }
 
-    Menu {
+    AppMenu {
         title: qsTr("Модель")
-        Action { text: qsTr("Создать диск...") }
-        Action { text: qsTr("Создать цилиндр...") }
+        Action { text: qsTr("Создать диск…") }
+        Action { text: qsTr("Создать цилиндр…") }
         MenuSeparator {}
-
         Action { text: qsTr("Проверить геометрию") }
         Action { text: qsTr("Свойства модели") }
     }
 
-    Menu {
+    AppMenu {
         title: qsTr("Моделирование")
         Action { text: qsTr("Настройки моделирования") }
         MenuSeparator {}
-        Action { text: qsTr("Запустить расчет") }
-        Action { text: qsTr("Остановить расчет") }
-        MenuSeparator {}
-        Action { text: qsTr("История расчетов") }
+        Action { text: qsTr("Запустить расчёт") }
+        Action { text: qsTr("Остановить расчёт") }
     }
 
-    Menu {
+    AppMenu {
         title: qsTr("Аналитика")
         Action { text: qsTr("Запустить статистический анализ") }
         Action { text: qsTr("Результаты аналитики") }
-        Action { text: qsTr("Построить графики") }
     }
 
-    Menu {
+    AppMenu {
         title: qsTr("Справка")
         Action { text: qsTr("Документация") }
-        MenuSeparator {}
-        Action { text: qsTr("О программе")}
+        Action { text: qsTr("О программе") }
     }
 }

@@ -6,6 +6,7 @@
 #include <future>
 #include <queue>
 #include <functional>
+#include <algorithm>
 
 #include "utils.h"
 

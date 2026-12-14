@@ -1,51 +1,44 @@
-import QtQuick 2.15
-import QtQuick.Controls 2.15
-import QtQuick.Layouts 1.15
-import "../themes"
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import VacuumDesorption
 
 Rectangle {
-    id: root
     implicitHeight: Theme.statusBarHeight
     color: Theme.panelHeaderBackground
-
-    Rectangle {
-        anchors { left: parent.left; right: parent.right; top: parent.top }
-        height: 1
-        color: Theme.border
-    }
+    border.color: Theme.border
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: Theme.padding
-        anchors.rightMargin: Theme.padding
-        spacing: Theme.padding
+        anchors.leftMargin: 10
+        anchors.rightMargin: 12
+        spacing: 8
 
-        Label {
-            text: qsTr("Модель корректна")
+        Rectangle {
+            width: 8
+            height: 8
+            radius: 4
             color: Theme.success
-            font.pixelSize: Theme.fontSizeSmall
         }
-
-        Rectangle { width: 1; height: 12; color: Theme.border }
-
-        Label {
-            text: qsTr("Объектов: 5")
-            color: Theme.text
-            font.pixelSize: Theme.fontSizeSmall
-        }
-
-        Rectangle { width: 1; height: 12; color: Theme.border }
-
-        Label {
-            text: qsTr("Единицы: мм")
-            color: Theme.text
-            font.pixelSize: Theme.fontSizeSmall
-        }
-
-        Item { Layout.fillWidth: true }
-
         Label {
             text: qsTr("Готово")
+            color: Theme.text
+            font.pixelSize: Theme.fontSizeSmall
+        }
+        Rectangle { width: 1; height: 14; color: Theme.border }
+        Label {
+            text: qsTr("Объектов: 5")
+            color: Theme.textMuted
+            font.pixelSize: Theme.fontSizeSmall
+        }
+        Item { Layout.fillWidth: true }
+        Label {
+            text: qsTr("Масштаб: 100%")
+            color: Theme.textMuted
+            font.pixelSize: Theme.fontSizeSmall
+        }
+        Label {
+            text: qsTr("Координаты: (0.0, 0.0, 0.0)")
             color: Theme.textMuted
             font.pixelSize: Theme.fontSizeSmall
         }

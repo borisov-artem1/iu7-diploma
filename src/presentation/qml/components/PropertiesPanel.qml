@@ -1,17 +1,15 @@
-import QtQuick 2.15
-import QtQuick.Controls 2.15
-import QtQuick.Layouts 1.15
-import "../themes"
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import VacuumDesorption
 
 Rectangle {
     id: root
     color: Theme.panelBackground
-
-    Rectangle {
-        anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
-        width: 1
-        color: Theme.border
-    }
+    radius: Theme.panelRadius
+    border.color: Theme.border
+    border.width: 1
+    clip: true
 
     ColumnLayout {
         anchors.fill: parent
@@ -19,13 +17,17 @@ Rectangle {
 
         Rectangle {
             Layout.fillWidth: true
-            implicitHeight: Theme.panelHeaderHeight
+            Layout.preferredHeight: Theme.panelHeaderHeight
             color: Theme.panelHeaderBackground
+            border.color: Theme.border
 
+            topLeftRadius: Theme.panelRadius
+            topRightRadius: Theme.panelRadius
             Text {
-                anchors { left: parent.left; leftMargin: Theme.padding
-                    verticalCenter: parent.verticalCenter }
-                text: qsTr("Свойства")
+                anchors.left: parent.left
+                anchors.leftMargin: 10
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Свойства объекта")
                 color: Theme.text
                 font.bold: true
                 font.pixelSize: Theme.fontSizeNormal
@@ -39,99 +41,79 @@ Rectangle {
             contentWidth: availableWidth
 
             ColumnLayout {
-                width: parent.width - 2 * Theme.padding
-                x: Theme.padding
-                y: Theme.padding
-                spacing: Theme.spacing * 2
+                width: root.width - 24
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: 13
 
-                Label {
-                    text: qsTr("Цилиндр 1")
-                    color: Theme.text
-                    font.bold: true
-                    font.pixelSize: Theme.fontSizeLarge
-                }
-
-                Rectangle {
+                RowLayout {
+                    Layout.topMargin: 14
                     Layout.fillWidth: true
-                    height: 1
-                    color: Theme.border
-                }
+                    
+                    Image {
+                        source: "qrc:/qt/qml/VacuumDesorption/src/presentation/resources/disk_with_hole.png"
+                        Layout.preferredWidth: 120
+                        Layout.preferredHeight: 80
 
-                Label {
-                    text: qsTr("Геометрия")
-                    color: Theme.textMuted
-                    font.pixelSize: Theme.fontSizeSmall
-                    font.bold: true
-                }
+                        fillMode: Image.PreserveAspectFit
 
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    spacing: 4
+                        smooth: true
+                        mipmap: true
+                        antialiasing: true
 
-                    Label { text: qsTr("Радиус, мм"); color: Theme.text; font.pixelSize: Theme.fontSizeSmall }
-                    TextField {
-                        Layout.fillWidth: true
-                        text: "100.0"
-                        selectByMouse: true
-                        validator: DoubleValidator { bottom: 0.0; decimals: 3; notation: DoubleValidator.StandardNotation }
+                        sourceSize: Qt.size(240, 160)
+                    }
+                    Label {
+                        text: qsTr("Диск")
+                        color: Theme.text
+                        font.bold: true
+                        font.pixelSize: 16
                     }
                 }
 
-                ColumnLayout {
+                Rectangle { Layout.fillWidth: true; height: 1; color: Theme.border }
+
+                component PropertyField: ColumnLayout {
+                    property string caption: ""
+                    property string value: ""
                     Layout.fillWidth: true
                     spacing: 4
-
-                    Label { text: qsTr("Высота, мм"); color: Theme.text; font.pixelSize: Theme.fontSizeSmall }
+                    Label {
+                        text: parent.caption
+                        color: Theme.textMuted
+                        font.pixelSize: Theme.fontSizeSmall
+                    }
                     TextField {
                         Layout.fillWidth: true
-                        text: "200.0"
+                        text: parent.value
                         selectByMouse: true
-                        validator: DoubleValidator { bottom: 0.0; decimals: 3; notation: DoubleValidator.StandardNotation }
+                        font.pixelSize: Theme.fontSizeNormal
+                        color: Theme.text
+                        background: Rectangle {
+                            color: "#ffffff"
+                            radius: 4
+                            border.color: parent.activeFocus ? Theme.accent : Theme.border
+                        }
                     }
                 }
 
-                Rectangle {
-                    Layout.fillWidth: true
-                    height: 1
-                    color: Theme.border
-                }
+                PropertyField { caption: qsTr("Внешний радиус, мм"); value: "150.0" }
+                PropertyField { caption: qsTr("Внутренний радиус, мм"); value: "50.0" }
+                PropertyField { caption: qsTr("Положение по Z, мм"); value: "0.0" }
 
-                Label {
-                    text: qsTr("Положение")
-                    color: Theme.textMuted
-                    font.pixelSize: Theme.fontSizeSmall
-                    font.bold: true
-                }
-
-                ColumnLayout {
-                    Layout.fillWidth: true
-                    spacing: 4
-
-                    Label { text: qsTr("Z (автоматически), мм"); color: Theme.textMuted; font.pixelSize: Theme.fontSizeSmall }
-                    TextField {
-                        Layout.fillWidth: true
-                        text: "0.0"
-                        readOnly: true
-                        enabled: false
-                        selectByMouse: true
-                    }
-                }
-
-                Item { Layout.fillHeight: true; Layout.minimumHeight: 12 }
+                Item { Layout.preferredHeight: 10 }
 
                 RowLayout {
                     Layout.fillWidth: true
-                    spacing: Theme.spacing
-
+                    Layout.bottomMargin: 16
                     Button {
-                        text: qsTr("Применить")
                         Layout.fillWidth: true
-                        highlighted: true
+                        text: qsTr("Применить")
+                        palette.button: Theme.accent
+                        palette.buttonText: "white"
                     }
                     Button {
-                        text: qsTr("Отмена")
                         Layout.fillWidth: true
-                        flat: true
+                        text: qsTr("Отмена")
                     }
                 }
             }

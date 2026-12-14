@@ -10,5 +10,20 @@
         <file>src/presentation/qml/components/PropertiesPanel.qml</file>
         <file>src/presentation/qml/components/ConsolePanel.qml</file>
         <file>src/presentation/qml/components/AppStatusBar.qml</file>
+        <file>src/presentation/resources/disk_with_hole.png</file>
+        <file>src/presentation/resources/disk_without_hole.png</file>
+        <file>src/presentation/resources/cylinder_with_hole.png</file>
+        <file>src/presentation/resources/cylinder_without_hole.png</file>
+        <file>src/presentation/resources/analytics.png</file>
+        <file>src/presentation/resources/calculation.png</file>
+        <file>src/presentation/resources/cancel_file.png</file>
+        <file>src/presentation/resources/create_file.png</file>
+        <file>src/presentation/resources/cube.png</file>
+        <file>src/presentation/resources/open_file.png</file>
+        <file>src/presentation/resources/retrieve_file.png</file>
+        <file>src/presentation/resources/save_file.png</file>
+        <file>src/presentation/resources/settings.png</file>
+        <file>src/presentation/resources/information.png</file>
+        <file>src/presentation/resources/tick.png</file>
     </qresource>
 </RCC>

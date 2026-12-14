@@ -1,18 +1,19 @@
-import QtQuick 2.15
-import QtQuick.Controls 2.15
-import QtQuick.Layouts 1.15
-
-import "../themes"
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import VacuumDesorption
 
 ToolBar {
     id: root
     implicitHeight: Theme.toolbarHeight
+    padding: 6
 
     background: Rectangle {
         color: Theme.panelBackground
-
         Rectangle {
-            anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
             height: 1
             color: Theme.border
         }
@@ -20,44 +21,115 @@ ToolBar {
 
     RowLayout {
         anchors.fill: parent
-        anchors.leftMargin: Theme.padding
-        anchors.rightMargin: Theme.padding
-        spacing: Theme.spacing
+        spacing: 3
 
-        Repeater {
-            model: [
-                { label: qsTr("+ Диск"),    tip: qsTr("Создать диск") },
-                { label: qsTr("+ Цилиндр"), tip: qsTr("Создать цилиндр") },
-                { sep: true },
-                { label: qsTr("Удалить"),   tip: qsTr("Удалить выбранный объект (Del)") },
-                { sep: true },
-                { label: qsTr("Отменить"),  tip: qsTr("Отменить последнее действие (Ctrl+Z)") },
-                { label: qsTr("Повторить"), tip: qsTr("Повторить действие (Ctrl+Y)") },
-                { sep: true },
-                { label: qsTr("Проверить"), tip: qsTr("Проверить корректность геометрии") },
-                { sep: true },
-                { label: qsTr("Сохранить"), tip: qsTr("Сохранить модель (Ctrl+S)") }
-            ]
+        component ToolAction: Item {
+            id: actionRoot
+            property string caption: ""
+            property url iconSource: ""
+            property bool enabledAction: true
+            signal triggered()
+            implicitWidth: 76
+            Layout.fillHeight: true
 
-            delegate: Loader {
-                sourceComponent: modelData.sep ? separatorComponent : buttonComponent
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: 2
+                radius: 5
+                color: mouse.containsMouse ? Theme.panelHover : "transparent"
+                border.color: mouse.containsMouse ? Theme.border : "transparent"
+            }
 
-                Component {
-                    id: separatorComponent
-                    ToolSeparator { Layout.fillHeight: true }
+            Column {
+                anchors.centerIn: parent
+                spacing: 5
+                
+                Image {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    source: actionRoot.iconSource
+                    width: 26
+                    height: 26
+                    fillMode: Image.PreserveAspectFit
+                    smooth: true
+                    mipmap: true
+                    opacity: actionRoot.enabledAction ? 1.0 : 0.4
                 }
 
-                Component {
-                    id: buttonComponent
-                    ToolButton {
-                        text: modelData.label
-                        ToolTip.visible: hovered
-                        ToolTip.text: modelData.tip
-                        ToolTip.delay: 400
-                        font.pixelSize: Theme.fontSizeNormal
-                    }
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: actionRoot.caption
+                    font.pixelSize: 11
+                    horizontalAlignment: Text.AlignHCenter
+                    color: actionRoot.enabledAction ? Theme.text : Theme.textMuted
                 }
             }
+
+            MouseArea {
+                id: mouse
+                anchors.fill: parent
+                hoverEnabled: true
+                enabled: actionRoot.enabledAction
+                cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                onClicked: actionRoot.triggered()
+            }
+        }
+
+        component Separator: Rectangle {
+            Layout.preferredWidth: 1
+            Layout.preferredHeight: 48
+            Layout.alignment: Qt.AlignVCenter
+            color: Theme.border
+            Layout.leftMargin: 3
+            Layout.rightMargin: 3
+        }
+
+        ToolAction { 
+            caption: qsTr("Создать")
+            iconSource: "qrc:/qt/qml/VacuumDesorption/src/presentation/resources/create_file.png"
+        }
+
+        ToolAction {
+            caption: qsTr("Открыть")
+            iconSource: "qrc:/qt/qml/VacuumDesorption/src/presentation/resources/open_file.png"
+        }
+
+        ToolAction { 
+            caption: qsTr("Сохранить")
+            iconSource: "qrc:/qt/qml/VacuumDesorption/src/presentation/resources/save_file.png"
+        }
+        Separator {}
+        
+        ToolAction {
+            caption: qsTr("Отменить")
+            iconSource: "qrc:/qt/qml/VacuumDesorption/src/presentation/resources/cancel_file.png"
+        }
+
+        ToolAction {
+            caption: qsTr("Повторить")
+            iconSource: "qrc:/qt/qml/VacuumDesorption/src/presentation/resources/retrieve_file.png"
+        }
+        Separator {}
+
+        ToolAction {
+            caption: qsTr("Проверить\nгеометрию")
+            iconSource: "qrc:/qt/qml/VacuumDesorption/src/presentation/resources/cube.png"
+        }
+        Separator {}
+        
+        ToolAction {
+            caption: qsTr("Запустить\nрасчёт")
+            iconSource: "qrc:/qt/qml/VacuumDesorption/src/presentation/resources/calculation.png"
+        }
+        Separator {}
+        
+        ToolAction {
+            caption: qsTr("Аналитика")
+            iconSource: "qrc:/qt/qml/VacuumDesorption/src/presentation/resources/analytics.png"
+        }
+
+        ToolAction {
+            caption: qsTr("Настройки")
+            iconSource: "qrc:/qt/qml/VacuumDesorption/src/presentation/resources/settings.png"
         }
 
         Item { Layout.fillWidth: true }

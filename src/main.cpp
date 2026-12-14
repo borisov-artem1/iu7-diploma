@@ -14,11 +14,17 @@ int main(int argc, char* argv[])
 
     QQmlApplicationEngine engine;
 
-    QObject::connect(&engine, &QQmlApplicationEngine::objectCreated,
-                     &app, [] { QCoreApplication::exit(-1); },
-                     Qt::QueuedConnection);
+    QObject::connect(
+        &engine,
+        &QQmlApplicationEngine::objectCreated,
+        &app,
+        [](QObject* object, const QUrl&) {
+            if (!object)
+                QCoreApplication::exit(-1);
+        },
+        Qt::QueuedConnection);
 
-    engine.load(QUrl(QStringLiteral("qrc:src/presentation/qml/Main.qml")));
+    engine.loadFromModule("VacuumDesorption", "Main");
     if (engine.rootObjects().isEmpty())
         return -1;
 
