@@ -6,18 +6,10 @@ project(VacuumDesorption
         LANGUAGES CXX
 )
 
-
-
-# ============================================================
-# C++ configuration
-# ============================================================
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# ============================================================
-# Dependencies
-# ============================================================
 find_package(Qt6 6.5 REQUIRED COMPONENTS
         Core
         Gui
@@ -31,18 +23,10 @@ qt_policy(SET QTP0004 NEW)
 
 find_package(Threads REQUIRED)
 
-# Sets AUTOMOC / AUTORCC / AUTOUIC and a few platform defaults
-# (Qt 6.3+). Replaces the manual `set(CMAKE_AUTOMOC ON)` block.
 qt_standard_project_setup(REQUIRES 6.5)
 
-# ============================================================
-# Build options
-# ============================================================
 option(BUILD_TESTING "Build unit tests" OFF)
 
-# ============================================================
-# Core library — strictly Qt-free
-# ============================================================
 add_library(vacuum_core STATIC)
 
 target_sources(vacuum_core
@@ -78,9 +62,6 @@ if(NOT WIN32)
     target_link_libraries(vacuum_core PUBLIC m)
 endif()
 
-# ============================================================
-# Application layer
-# ============================================================
 add_library(vacuum_application STATIC)
 
 target_sources(vacuum_application PRIVATE
@@ -98,9 +79,6 @@ target_link_libraries(vacuum_application
         Qt6::Core
 )
 
-# ============================================================
-# Infrastructure layer
-# ============================================================
 add_library(vacuum_infrastructure STATIC)
 
 target_sources(vacuum_infrastructure PRIVATE
@@ -118,9 +96,6 @@ target_link_libraries(vacuum_infrastructure
         Qt6::Core
 )
 
-# ============================================================
-# Main executable
-# ============================================================
 qt_add_executable(VacuumDesorption
         src/main.cpp
 
@@ -153,12 +128,6 @@ target_link_libraries(VacuumDesorption
         Qt6::Concurrent
 )
 
-# ============================================================
-# QML module — replaces qmldir + qrc for QML files
-# ============================================================
-
-# Tell Qt that Theme.qml is a singleton. This is what
-# replaces the manual `singleton Theme 1.0 Theme.qml` line in qmldir.
 set_source_files_properties(
     src/presentation/qml/themes/Theme.qml
     PROPERTIES QT_QML_SINGLETON_TYPE TRUE
@@ -197,9 +166,6 @@ qt_add_qml_module(VacuumDesorption
         src/presentation/resources/tick.png
 )
 
-# ============================================================
-# Compiler warnings
-# ============================================================
 set(VACUUM_TARGETS
         vacuum_core
         vacuum_application
@@ -217,9 +183,6 @@ else()
     endforeach()
 endif()
 
-# ============================================================
-# Tests
-# ============================================================
 if(BUILD_TESTING)
     enable_testing()
     add_subdirectory(tests)
